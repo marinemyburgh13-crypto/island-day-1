@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Island: Day 1</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f4f7f8;
+  background:
+    linear-gradient(rgba(5,18,25,.35), rgba(5,18,25,.75)),
+    linear-gradient(135deg, #12606a, #183b48 48%, #07151d);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.game {
+  width: min(1100px, 94%);
+  margin: auto;
+  padding-bottom: 40px;
+}
+
+header {
+  text-align: center;
+  padding: 30px 10px 20px;
+}
+
+.logo {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid #8dbdc0;
+  border-radius: 20px;
+  font-size: .75rem;
+  letter-spacing: 2px;
+}
+
+header h1 {
+  margin: 12px 0 4px;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  letter-spacing: 5px;
+}
+
+header p {
+  color: #b9ced1;
+  margin: 0;
+}
+
+.panel {
+  background: rgba(7,20,28,.92);
+  border: 1px solid #47636c;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.22);
+}
+
+.start {
+  max-width: 700px;
+  margin: 15px auto;
+  text-align: center;
+}
+
+.start h2 {
+  font-size: 2rem;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  background: #07131a;
+  color: white;
+  border: 1px solid #55717a;
+  border-radius: 9px;
+  margin: 8px 0;
+}
+
+.primary,
+.secondary,
+.choice,
+.action {
+  border-radius: 9px;
+  padding: 12px 16px;
+  border: 1px solid #526e77;
+}
+
+.primary {
+  width: 100%;
+  background: #dceff0;
+  color: #102128;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.secondary {
+  background: #1b3943;
+  color: white;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  text-align: center;
+  background: rgba(7,20,28,.92);
+  border: 1px solid #47636c;
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.stat-label {
+  display: block;
+  color: #88a2a8;
+  font-size: .68rem;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+
+.scene {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.location {
+  color: #86b8bc;
+  font-size: .75rem;
+  letter-spacing: 2px;
+}
+
+.scene h2 {
+  font-size: 2rem;
+  margin: 9px 0;
+}
+
+.scene p {
+  color: #c3d0d3;
+  line-height: 1.6;
+}
+
+.choices {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.choice {
+  background: #102933;
+  color: white;
+  text-align: left;
+  transition: transform .15s, background .15s;
+}
+
+.choice:hover {
+  transform: translateY(-2px);
+  background: #173844;
+}
+
+.choice:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.item {
+  background: #091820;
+  border: 1px solid #38535d;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 8px;
+}
+
+.item strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.item small {
+  color: #8fa5aa;
+}
+
+.empty {
+  color: #82979c;
+  font-style: italic;
+}
+
+.map {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #42606a;
+  background:
+    radial-gradient(circle at 25% 30%, rgba(100,180,160,.25), transparent 22%),
+    radial-gradient(circle at 75% 65%, rgba(90,160,140,.2), transparent 20%),
+    #0a2027;
+}
+
+.map-area {
+  position: absolute;
+  padding: 8px 11px;
+  border: 1px solid #62848a;
+  border-radius: 8px;
+  background: rgba(8,24,31,.85);
+  font-size: .8rem;
+}
+
+.beach {
+  left: 8%;
+  bottom: 15%;
+}
+
+.forest {
+  left: 45%;
+  top: 18%;
+}
+
+.cabin {
+  right: 9%;
+  top: 25%;
+}
+
+.cave {
+  right: 15%;
+  bottom: 15%;
+}
+
+.question {
+  color: #8bb4b8;
+  font-size: .8rem;
+}
+
+.discovery {
+  border-left: 4px solid #79aeb0;
+  background: rgba(73,129,133,.12);
+  padding: 13px;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.end {
+  text-align: center;
+  padding: 30px;
+}
+
+.end h2 {
+  font-size: 2.5rem;
+}
+
+.restart {
+  background: #dceff0;
+  color: #102128;
+  font-weight: bold;
+  padding: 12px 20px;
+}
+
+@media(max-width:700px) {
+  .topbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<header>
+  <div class="logo">🌊 UNKNOWN TERRITORY</div>
+  <h1>ISLAND: DAY 1</h1>
+  <p>Somewhere out there is an answer.</p>
+</header>
+
+
+<!-- START -->
+
+<section id="startScreen" class="panel start">
+
+  <h2>You wake up on a beach.</h2>
+
+  <p>
+    The first thing you notice is the sound of waves.
+    The second thing you notice is that you have absolutely no idea
+    how you got here.
+  </p>
+
+  <p>
+    A backpack sits several metres away.
+    Beyond the beach is a dense forest.
+    And in the sand...
+    there are footprints.
+  </p>
+
+  <input
+    id="playerName"
+    maxlength="25"
+    placeholder="Enter your name..."
+  >
+
+  <button class="primary" onclick="startGame()">
+    BEGIN DAY 1 →
+  </button>
+
+</section>
+
+
+<!-- GAME -->
+
+<section id="gameScreen" class="hidden">
+
+  <div class="topbar">
+
+    <div class="stat">
+      <span class="stat-label">DAY</span>
+      <strong id="day">1</strong>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">TIME</span>
+      <strong id="time">10:00 AM</strong>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">LOCATION</span>
+      <strong id="location">Beach</strong>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">DISCOVERIES</span>
+      <strong id="discoveries">0</strong>
+    </div>
+
+  </div>
+
+
+  <div class="panel scene">
+
+    <div id="sceneLocation" class="location">
+      BEACH
+    </div>
+
+    <h2 id="sceneTitle">
+      The Shore
+    </h2>
+
+    <p id="sceneText">
+      You are alone on a beach.
+    </p>
+
+    <div id="choices" class="choices"></div>
+
+  </div>
+
+
+  <div class="grid">
+
+    <!-- INVENTORY -->
+
+    <div class="panel">
+
+      <h2>🎒 Backpack</h2>
+
+      <div id="inventory">
+        <p class="empty">
+          Your backpack is empty.
+        </p>
+      </div>
+
+    </div>
+
+
+    <!-- MAP -->
+
+    <div class="panel">
+
+      <h2>🗺️ Map</h2>
+
+      <div class="map">
+
+        <div class="map-area beach">
+          🏖️ Beach
+        </div>
+
+        <div class="map-area forest">
+          🌲 Forest
+        </div>
+
+        <div class="map-area cabin">
+          🏚️ Cabin
+        </div>
+
+        <div class="map-area cave">
+          🕳️ Cave
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- DISCOVERIES -->
+
+  <div class="panel">
+
+    <h2>🔎 Discoveries</h2>
+
+    <div id="discoveryList">
+
+      <p class="empty">
+        Nothing discovered yet.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- NOTES -->
+
+  <div class="panel">
+
+    <h2>📝 Notes</h2>
+
+    <p class="question">
+      Write down anything you think might be important.
+    </p>
+
+    <textarea
+      id="notes"
+      style="width:100%;min-height:130px;background:#07131a;color:white;border:1px solid #55717a;border-radius:9px;padding:13px;"
+      oninput="saveNotes()"
+      placeholder="Something feels strange about this island..."
+    ></textarea>
+
+  </div>
+
+</section>
+
+
+<!-- END -->
+
+<section id="endScreen" class="panel end hidden">
+
+  <h2>🌙 Day 1 Complete</h2>
+
+  <p id="endingText"></p>
+
+  <p>
+    You made it through the first day.
+  </p>
+
+  <button class="restart" onclick="restartGame()">
+    PLAY AGAIN
+  </button>
+
+</section>
+
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   GAME STATE
+===================================================== */
+
+let game = {
+
+  name: "",
+
+  minutes: 600,
+
+  location: "Beach",
+
+  inventory: [],
+
+  discoveries: [],
+
+  visited: [],
+
+  notes: ""
+
+};
+
+
+/* =====================================================
+   SAVE
+===================================================== */
+
+function saveGame() {
+
+  localStorage.setItem(
+    "islandDay1Save",
+    JSON.stringify(game)
+  );
+
+}
+
+
+function saveNotes() {
+
+  game.notes =
+    document.getElementById("notes").value;
+
+  saveGame();
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+function startGame() {
+
+  const name =
+    document.getElementById("playerName")
+      .value
+      .trim();
+
+  if (!name) {
+
+    alert("Enter your name first!");
+
+    return;
+
+  }
+
+  game.name = name;
+
+  document
+    .getElementById("startScreen")
+    .classList.add("hidden");
+
+  document
+    .getElementById("gameScreen")
+    .classList.remove("hidden");
+
+  showBeach();
+
+  saveGame();
+
+}
+
+
+/* =====================================================
+   TIME
+===================================================== */
+
+function addTime(minutes) {
+
+  game.minutes += minutes;
+
+  if (game.minutes >= 1200) {
+
+    finishDay();
+
+    return false;
+
+  }
+
+  updateUI();
+
+  saveGame();
+
+  return true;
+
+}
+
+
+function getTimeString() {
+
+  let hours =
+    Math.floor(game.minutes / 60);
+
+  const minutes =
+    game.minutes % 60;
+
+  let suffix = "AM";
+
+  if (hours >= 12) {
+
+    suffix = "PM";
+
+  }
+
+  let displayHour =
+    hours % 12;
+
+  if (displayHour === 0) {
+
+    displayHour = 12;
+
+  }
+
+  return (
+    displayHour +
+    ":" +
+    String(minutes).padStart(2, "0") +
+    " " +
+    suffix
+  );
+
+}
+
+
+/* =====================================================
+   UI
+===================================================== */
+
+function updateUI() {
+
+  document.getElementById("time").textContent =
+    getTimeString();
+
+  document.getElementById("location").textContent =
+    game.location;
+
+  document.getElementById("discoveries").textContent =
+    game.discoveries.length;
+
+  renderInventory();
+
+  renderDiscoveries();
+
+}
+
+
+/* =====================================================
+   SCENE
+===================================================== */
+
+function setScene(location, title, text, choices) {
+
+  game.location = location;
+
+  document.getElementById("sceneLocation").textContent =
+    location.toUpperCase();
+
+  document.getElementById("sceneTitle").textContent =
+    title;
+
+  document.getElementById("sceneText").innerHTML =
+    text;
+
+  const container =
+    document.getElementById("choices");
+
+  container.innerHTML = "";
+
+  choices.forEach(choice => {
+
+    const button =
+      document.createElement("button");
+
+    button.className = "choice";
+
+    button.textContent =
+      choice.text;
+
+    button.disabled =
+      choice.disabled || false;
+
+    button.onclick =
+      choice.action;
+
+    container.appendChild(button);
+
+  });
+
+  updateUI();
+
+}
+
+
+/* =====================================================
+   BEACH
+===================================================== */
+
+function showBeach() {
+
+  setScene(
+
+    "Beach",
+
+    "The Shore",
+
+    `
+      You wake up on warm sand.
+
+      <br><br>
+
+      Your backpack is a few metres away.
+      The ocean stretches farther than you can see.
+
+      <br><br>
+
+      Three things immediately catch your attention:
+
+      <br>
+
+      👣 Footprints leading toward the forest.
+
+      <br>
+
+      🎒 Your backpack.
+
+      <br>
+
+      🌊 Something metallic half-buried near the water.
+    `,
+
+    [
+
+      {
+        text: "🎒 Search the backpack",
+        action: searchBackpack
+      },
+
+      {
+        text: "👣 Follow the footprints",
+        action: followFootprints
+      },
+
+      {
+        text: "🌊 Investigate the metallic object",
+        action: investigateMetal
+      },
+
+      {
+        text: "🌲 Explore the forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   BACKPACK
+===================================================== */
+
+function searchBackpack() {
+
+  if (
+    game.inventory.includes("Flashlight")
+  ) {
+
+    showBeach();
+
+    return;
+
+  }
+
+  game.inventory.push("Flashlight");
+
+  addDiscovery(
+    "A working flashlight was inside your backpack."
+  );
+
+  if (!addTime(10)) return;
+
+  setScene(
+
+    "Beach",
+
+    "Your Backpack",
+
+    `
+      Inside you find a flashlight,
+      a half-empty bottle of water,
+      and a notebook.
+
+      <br><br>
+
+      The notebook contains several blank pages.
+    `,
+
+    [
+
+      {
+        text: "👣 Follow the footprints",
+        action: followFootprints
+      },
+
+      {
+        text: "🌊 Investigate the metallic object",
+        action: investigateMetal
+      },
+
+      {
+        text: "🌲 Explore the forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   METAL
+===================================================== */
+
+function investigateMetal() {
+
+  if (
+    game.inventory.includes("Strange Key")
+  ) {
+
+    showBeach();
+
+    return;
+
+  }
+
+  game.inventory.push("Strange Key");
+
+  addDiscovery(
+    "You found a strange old key near the shoreline."
+  );
+
+  if (!addTime(15)) return;
+
+  setScene(
+
+    "Beach",
+
+    "The Metallic Object",
+
+    `
+      You dig through the sand and pull out
+      an old metal key.
+
+      <br><br>
+
+      There's a tiny symbol engraved into it:
+
+      <br><br>
+
+      <strong>△</strong>
+
+      <br><br>
+
+      You have no idea what it opens.
+    `,
+
+    [
+
+      {
+        text: "🎒 Search the backpack",
+        action: searchBackpack
+      },
+
+      {
+        text: "👣 Follow the footprints",
+        action: followFootprints
+      },
+
+      {
+        text: "🌲 Explore the forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   FOOTPRINTS
+===================================================== */
+
+function followFootprints() {
+
+  if (
+    !game.visited.includes("footprints")
+  ) {
+
+    game.visited.push("footprints");
+
+    addDiscovery(
+      "The footprints are human and appear surprisingly fresh."
+    );
+
+  }
+
+  if (!addTime(25)) return;
+
+  setScene(
+
+    "Forest Edge",
+
+    "The Footprints",
+
+    `
+      The footprints disappear beneath the trees.
+
+      <br><br>
+
+      You notice something scratched into a nearby tree:
+
+      <br><br>
+
+      <strong>DAY 1</strong>
+
+      <br><br>
+
+      Someone has been here before you.
+    `,
+
+    [
+
+      {
+        text: "🌲 Enter the forest",
+        action: showForest
+      },
+
+      {
+        text: "🏖️ Return to the beach",
+        action: showBeach
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   FOREST
+===================================================== */
+
+function showForest() {
+
+  if (
+    !game.visited.includes("forest")
+  ) {
+
+    game.visited.push("forest");
+
+    addDiscovery(
+      "A narrow trail leads deeper into the island."
+    );
+
+  }
+
+  if (!addTime(30)) return;
+
+  setScene(
+
+    "Forest",
+
+    "Under the Trees",
+
+    `
+      The forest is much quieter than the beach.
+
+      <br><br>
+
+      You find an old wooden sign pointing in two directions.
+
+      <br><br>
+
+      <strong>← CABIN</strong>
+
+      <br>
+
+      <strong>→ CAVE</strong>
+
+      <br><br>
+
+      You also notice a faint humming sound somewhere ahead.
+    `,
+
+    [
+
+      {
+        text: "🏚️ Go toward the cabin",
+        action: showCabin
+      },
+
+      {
+        text: "🕳️ Search for the cave",
+        action: showCave
+      },
+
+      {
+        text: "🏖️ Return to the beach",
+        action: showBeach
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   CABIN
+===================================================== */
+
+function showCabin() {
+
+  if (!addTime(25)) return;
+
+  const hasKey =
+    game.inventory.includes("Strange Key");
+
+  setScene(
+
+    "Cabin",
+
+    "The Abandoned Cabin",
+
+    `
+      An old cabin stands between the trees.
+
+      <br><br>
+
+      The front door is locked.
+
+      <br><br>
+
+      ${
+        hasKey
+        ? "The strange key in your backpack looks like it might fit."
+        : "You need to find a way inside."
+      }
+    `,
+
+    [
+
+      {
+        text: hasKey
+          ? "🔑 Use the strange key"
+          : "🔒 Try the locked door",
+        action: hasKey
+          ? enterCabin
+          : lockedCabin
+      },
+
+      {
+        text: "🌲 Return to forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+function lockedCabin() {
+
+  addDiscovery(
+    "The cabin door is locked."
+  );
+
+  showCabin();
+
+}
+
+
+function enterCabin() {
+
+  if (
+    !game.discoveries.includes(
+      "You discovered a hidden map inside the cabin."
+    )
+  ) {
+
+    addDiscovery(
+      "You discovered a hidden map inside the cabin."
+    );
+
+  }
+
+  if (!addTime(20)) return;
+
+  setScene(
+
+    "Cabin",
+
+    "Inside the Cabin",
+
+    `
+      The key fits.
+
+      <br><br>
+
+      Inside you find an old table,
+      a broken radio, and a map pinned to the wall.
+
+      <br><br>
+
+      The map shows the entire island.
+
+      <br><br>
+
+      One location has been circled:
+
+      <br><br>
+
+      <strong>THE CAVE</strong>
+    `,
+
+    [
+
+      {
+        text: "🗺️ Study the map",
+        action: studyMap
+      },
+
+      {
+        text: "🕳️ Go to the cave",
+        action: showCave
+      },
+
+      {
+        text: "🌲 Return to forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+function studyMap() {
+
+  if (
+    !game.inventory.includes("Island Map")
+  ) {
+
+    game.inventory.push("Island Map");
+
+    addDiscovery(
+      "You found an old map showing a hidden route to the cave."
+    );
+
+  }
+
+  if (!addTime(10)) return;
+
+  enterCabin();
+
+}
+
+
+/* =====================================================
+   CAVE
+===================================================== */
+
+function showCave() {
+
+  if (!addTime(35)) return;
+
+  const flashlight =
+    game.inventory.includes("Flashlight");
+
+  setScene(
+
+    "Cave",
+
+    "The Cave Entrance",
+
+    `
+      You find a dark opening between the rocks.
+
+      <br><br>
+
+      Cold air comes from inside.
+
+      <br><br>
+
+      ${
+        flashlight
+        ? "Your flashlight should make it possible to explore."
+        : "It's far too dark to see anything."
+      }
+    `,
+
+    [
+
+      {
+        text: flashlight
+          ? "🔦 Enter the cave"
+          : "🌑 Enter the darkness",
+        action: flashlight
+          ? enterCave
+          : noFlashlight
+      },
+
+      {
+        text: "🌲 Return to forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+function noFlashlight() {
+
+  addDiscovery(
+    "The cave is too dark to explore safely without a light."
+  );
+
+  showCave();
+
+}
+
+
+function enterCave() {
+
+  if (
+    !game.discoveries.includes(
+      "You discovered a strange radio signal inside the cave."
+    )
+  ) {
+
+    addDiscovery(
+      "You discovered a strange radio signal inside the cave."
+    );
+
+  }
+
+  if (!addTime(25)) return;
+
+  setScene(
+
+    "Cave",
+
+    "Something Is Still Here",
+
+    `
+      Your flashlight reveals an old radio receiver.
+
+      <br><br>
+
+      Somehow...
+
+      <strong>it's still running.</strong>
+
+      <br><br>
+
+      Static fills the cave.
+
+      Then you hear a voice.
+
+      <br><br>
+
+      <em>
+      "If you're hearing this...
+      don't trust the cabin."
+      </em>
+
+      <br><br>
+
+      The signal cuts out.
+    `,
+
+    [
+
+      {
+        text: "📻 Investigate the radio",
+        action: investigateRadio
+      },
+
+      {
+        text: "🏚️ Return to the cabin",
+        action: showCabin
+      },
+
+      {
+        text: "🌲 Return to forest",
+        action: showForest
+      }
+
+    ]
+
+  );
+
+}
+
+
+function investigateRadio() {
+
+  if (
+    !game.inventory.includes("Radio")
+  ) {
+
+    game.inventory.push("Radio");
+
+    addDiscovery(
+      "You found a portable radio hidden behind the cave receiver."
+    );
+
+  }
+
+  if (!addTime(15)) return;
+
+  setScene(
+
+    "Cave",
+
+    "The Message",
+
+    `
+      You pick up the portable radio.
+
+      <br><br>
+
+      A second transmission suddenly comes through.
+
+      <br><br>
+
+      <strong>
+      "Day 1 is only the beginning."
+      </strong>
+
+      <br><br>
+
+      Then the radio dies.
+    `,
+
+    [
+
+      {
+        text: "🌙 Find somewhere to spend the night",
+        action: finishDay
+      },
+
+      {
+        text: "🏖️ Return to the beach",
+        action: showBeach
+      }
+
+    ]
+
+  );
+
+}
+
+
+/* =====================================================
+   DISCOVERIES
+===================================================== */
+
+function addDiscovery(text) {
+
+  if (
+    !game.discoveries.includes(text)
+  ) {
+
+    game.discoveries.push(text);
+
+  }
+
+  updateUI();
+
+  saveGame();
+
+}
+
+
+function renderDiscoveries() {
+
+  const list =
+    document.getElementById("discoveryList");
+
+  if (
+    game.discoveries.length === 0
+  ) {
+
+    list.innerHTML =
+      '<p class="empty">Nothing discovered yet.</p>';
+
+    return;
+
+  }
+
+  list.innerHTML = "";
+
+  game.discoveries.forEach(item => {
+
+    const div =
+      document.createElement("div");
+
+    div.className =
+      "discovery";
+
+    div.textContent =
+      "🔎 " + item;
+
+    list.appendChild(div);
+
+  });
+
+}
+
+
+/* =====================================================
+   INVENTORY
+===================================================== */
+
+function renderInventory() {
+
+  const container =
+    document.getElementById("inventory");
+
+  if (
+    game.inventory.length === 0
+  ) {
+
+    container.innerHTML =
+      '<p class="empty">Your backpack is empty.</p>';
+
+    return;
+
+  }
+
+  container.innerHTML = "";
+
+  game.inventory.forEach(item => {
+
+    const div =
+      document.createElement("div");
+
+    div.className =
+      "item";
+
+    div.innerHTML = `
+      <strong>🎒 ${item}</strong>
+      <small>Useful item</small>
+    `;
+
+    container.appendChild(div);
+
+  });
+
+}
+
+
+/* =====================================================
+   ENDING
+===================================================== */
+
+function finishDay() {
+
+  document
+    .getElementById("gameScreen")
+    .classList.add("hidden");
+
+  document
+    .getElementById("endScreen")
+    .classList.remove("hidden");
+
+  let ending = "";
+
+  if (
+    game.inventory.includes("Radio")
+  ) {
+
+    ending =
+      `
+      You spend the last light of the day near the cave.
+
+      <br><br>
+
+      You now know one thing for certain:
+
+      <br><br>
+
+      <strong>
+      You are not the first person to be on this island.
+      </strong>
+
+      <br><br>
+
+      And whatever happened here...
+      someone wanted it to stay hidden.
+      `;
+
+  } else if (
+    game.inventory.includes("Strange Key")
+  ) {
+
+    ending =
+      `
+      You return to the beach with the strange key
+      still in your pocket.
+
+      <br><br>
+
+      You haven't solved the mystery yet.
+
+      But tomorrow, you know where to look.
+      `;
+
+  } else {
+
+    ending =
+      `
+      The sun disappears beyond the horizon.
+
+      <br><br>
+
+      You still don't know where you are,
+      but you've survived your first day.
+
+      <br><br>
+
+      Tomorrow, you'll investigate further.
+      `;
+
+  }
+
+  document.getElementById("endingText").innerHTML =
+    ending;
+
+}
+
+
+function restartGame() {
+
+  localStorage.removeItem(
+    "islandDay1Save"
+  );
+
+  location.reload();
+
+}
+
+
+/* =====================================================
+   LOAD SAVED GAME
+===================================================== */
+
+const saved =
+  localStorage.getItem("islandDay1Save");
+
+if (saved) {
+
+  try {
+
+    game = JSON.parse(saved);
+
+    if (game.name) {
+
+      document
+        .getElementById("startScreen")
+        .classList.add("hidden");
+
+      document
+        .getElementById("gameScreen")
+        .classList.remove("hidden");
+
+      updateUI();
+
+      showBeach();
+
+    }
+
+  } catch {
+
+    localStorage.removeItem(
+      "islandDay1Save"
+    );
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
